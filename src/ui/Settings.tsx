@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { exportBackup, importBackup, parseBackup } from '../db/backup'
+import { exportBackup, importBackup, markBackedUp, parseBackup } from '../db/backup'
 import { getSettings, updateSettings, type Settings as SettingsT } from '../db/db'
 import { todayISO } from '../domain/dates'
 import { lockSupported, registerLock } from '../lock/webauthn'
@@ -16,14 +16,29 @@ export function Settings({ onClose }: { onClose: () => void }) {
   useEffect(() => { reload() }, [])
 
   const doExport = async () => {
+    setError('')
+    setNotice('')
     const json = await exportBackup()
-    const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }))
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `chu-ky-${todayISO()}.json`
-    a.click()
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
-    setNotice('Đã tạo file sao lưu. Hãy lưu nó vào Tệp hoặc iCloud Drive.')
+    const name = `chu-ky-${todayISO()}.json`
+    const file = new File([json], name, { type: 'application/json' })
+    try {
+      if (navigator.canShare?.({ files: [file] })) {
+        // iOS share sheet: "Lưu vào Tệp" or AirDrop. Reliable in standalone mode.
+        await navigator.share({ files: [file], title: name })
+      } else {
+        const url = URL.createObjectURL(file)
+        const a = document.createElement('a')
+        a.href = url
+        a.download = name
+        a.click()
+        setTimeout(() => URL.revokeObjectURL(url), 60_000)
+      }
+    } catch (e) {
+      if ((e as Error).name !== 'AbortError') setError('Không xuất được file sao lưu. Hãy thử lại.')
+      return
+    }
+    await markBackedUp()
+    setNotice('Đã sao lưu. Hãy chắc là file đã được lưu vào Tệp hoặc iCloud Drive.')
     reload()
   }
 

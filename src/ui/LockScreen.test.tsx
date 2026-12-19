@@ -18,3 +18,19 @@ describe('LockScreen', () => {
     expect(unlocked).toBe(false)
   })
 })
+
+describe('LockScreen recovery', () => {
+  it('offers to recreate the Face ID key after 2 failures and unlocks with the new key', async () => {
+    let newId = ''
+    render(
+      <LockScreen credentialId="old" verify={async () => false}
+        recreate={async () => 'new-id'} onRecreated={(id) => (newId = id)} onUnlock={() => {}} />,
+    )
+    const unlock = screen.getByRole('button', { name: 'Mở khoá bằng Face ID' })
+    expect(screen.queryByRole('button', { name: 'Tạo lại khoá Face ID' })).toBeNull()
+    await userEvent.click(unlock)
+    await userEvent.click(unlock)
+    await userEvent.click(await screen.findByRole('button', { name: 'Tạo lại khoá Face ID' }))
+    expect(newId).toBe('new-id')
+  })
+})

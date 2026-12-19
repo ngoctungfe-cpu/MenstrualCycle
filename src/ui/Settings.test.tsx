@@ -43,3 +43,24 @@ describe('Settings', () => {
     expect(await db.days.count()).toBe(0)
   })
 })
+
+describe('export via share sheet', () => {
+  it('records the backup only when sharing completes', async () => {
+    Object.assign(navigator, { canShare: () => true, share: async () => {} })
+    render(<Settings onClose={() => {}} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Xuất file sao lưu' }))
+    expect(await screen.findByText(/Đã sao lưu/)).toBeInTheDocument()
+    expect((await db.settings.get('main'))?.lastBackupAt).toBeDefined()
+  })
+  it('does not record a backup when the share sheet is cancelled', async () => {
+    Object.assign(navigator, {
+      canShare: () => true,
+      share: async () => { throw new DOMException('cancel', 'AbortError') },
+    })
+    render(<Settings onClose={() => {}} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Xuất file sao lưu' }))
+    await new Promise((r) => setTimeout(r, 50))
+    expect((await db.settings.get('main'))?.lastBackupAt).toBeUndefined()
+    expect(screen.queryByText(/Đã sao lưu/)).toBeNull()
+  })
+})

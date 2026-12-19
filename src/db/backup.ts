@@ -7,7 +7,6 @@ const INVALID = 'File sao lưu không hợp lệ'
 
 export async function exportBackup(): Promise<string> {
   const days = await db.days.orderBy('date').toArray()
-  await updateSettings({ lastBackupAt: todayISO() })
   return JSON.stringify({ app: APP, version: VERSION, days }, null, 2)
 }
 
@@ -24,6 +23,11 @@ function isDayLog(v: unknown): v is DayLog {
     (d.mood === undefined || typeof d.mood === 'string') &&
     (d.note === undefined || typeof d.note === 'string')
   )
+}
+
+/** Call only once the file has actually been handed to the user. */
+export async function markBackedUp(): Promise<void> {
+  await updateSettings({ lastBackupAt: todayISO() })
 }
 
 export function needsBackupReminder(s: Settings, today: ISODate, hasData: boolean): boolean {

@@ -1,20 +1,40 @@
 import { useState } from 'react'
-import { verifyLock } from '../lock/webauthn'
+import { registerLock, verifyLock } from '../lock/webauthn'
 
-type Props = { credentialId: string; onUnlock: () => void; verify?: (id: string) => Promise<boolean> }
+type Props = {
+  credentialId: string
+  onUnlock: () => void
+  onRecreated?: (credentialId: string) => void
+  verify?: (id: string) => Promise<boolean>
+  recreate?: () => Promise<string>
+}
 
-export function LockScreen({ credentialId, onUnlock, verify = verifyLock }: Props) {
-  const [failed, setFailed] = useState(false)
+/**
+ * If the passkey was deleted, verification can never succeed. Creating a new
+ * platform passkey also requires Face ID or the device passcode, so offering it
+ * after failures is a safe recovery path.
+ */
+export function LockScreen({ credentialId, onUnlock, onRecreated, verify = verifyLock, recreate = registerLock }: Props) {
+  const [failures, setFailures] = useState(0)
   const unlock = async () => {
-    setFailed(false)
     if (await verify(credentialId)) onUnlock()
-    else setFailed(true)
+    else setFailures((n) => n + 1)
+  }
+  const doRecreate = async () => {
+    try {
+      onRecreated?.(await recreate())
+    } catch {
+      setFailures((n) => n + 1)
+    }
   }
   return (
     <div className="lock">
       <p className="lock-title">Chu Kỳ đang khoá</p>
       <button className="btn primary" onClick={unlock}>Mở khoá bằng Face ID</button>
-      {failed && <p role="alert" className="error">Chưa mở được khoá. Thử lại nhé.</p>}
+      {failures > 0 && <p role="alert" className="error">Chưa mở được khoá. Thử lại nhé.</p>}
+      {failures >= 2 && (
+        <button className="btn ghost" onClick={doRecreate}>Tạo lại khoá Face ID</button>
+      )}
     </div>
   )
 }

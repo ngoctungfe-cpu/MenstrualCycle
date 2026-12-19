@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { db, getSettings } from '../db/db'
+import { db, getSettings, updateSettings } from '../db/db'
 import { needsBackupReminder } from '../db/backup'
 import { cycleStatus, findPeriods, predict } from '../domain/cycles'
-import { todayISO, type ISODate } from '../domain/dates'
+import type { ISODate } from '../domain/dates'
+import { useToday } from './hooks/useToday'
 import { Calendar } from './Calendar'
 import { DayEditor } from './DayEditor'
 import { Header } from './Header'
@@ -11,7 +12,7 @@ import { LockScreen } from './LockScreen'
 import { Settings } from './Settings'
 
 export function App() {
-  const today = todayISO()
+  const today = useToday()
   const days = useLiveQuery(() => db.days.toArray(), [])
   const settings = useLiveQuery(() => getSettings(), [])
   const [editing, setEditing] = useState<ISODate | null>(null)
@@ -35,7 +36,16 @@ export function App() {
   if (!days || !settings) return null
 
   if (settings.lockEnabled && settings.credentialId && !unlocked) {
-    return <LockScreen credentialId={settings.credentialId} onUnlock={() => setUnlocked(true)} />
+    return (
+      <LockScreen
+        credentialId={settings.credentialId}
+        onUnlock={() => setUnlocked(true)}
+        onRecreated={async (credentialId) => {
+          await updateSettings({ credentialId })
+          setUnlocked(true)
+        }}
+      />
+    )
   }
 
   if (page === 'settings') return <Settings onClose={() => setPage('home')} />

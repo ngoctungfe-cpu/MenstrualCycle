@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { db, getSettings, saveDay, type DayLog } from './db'
-import { exportBackup, importBackup } from './backup'
+import { exportBackup, importBackup, markBackedUp } from './backup'
 import { todayISO } from '../domain/dates'
 
 const a: DayLog = { date: '2026-01-01', period: true, flow: 'heavy', symptoms: ['Mụn'] }
@@ -32,8 +32,12 @@ describe('backup', () => {
     expect(await importBackup(json)).toBe(2)
     expect(await db.days.toArray()).toEqual([a, b])
   })
-  it('export records lastBackupAt as today', async () => {
+  it('export alone does not record a backup', async () => {
     await exportBackup()
+    expect((await getSettings()).lastBackupAt).toBeUndefined()
+  })
+  it('markBackedUp records lastBackupAt as today', async () => {
+    await markBackedUp()
     expect((await getSettings()).lastBackupAt).toBe(todayISO())
   })
   it('rejects foreign JSON and keeps existing data', async () => {
