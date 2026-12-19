@@ -16,6 +16,7 @@ export type CycleStatus =
   | { kind: 'none' }
   | { kind: 'inPeriod'; day: number }
   | { kind: 'countdown'; days: number }
+  | { kind: 'late'; days: number }
 
 export const DEFAULT_CYCLE = 28
 export const DEFAULT_PERIOD = 5
@@ -43,9 +44,11 @@ const mean = (xs: number[]) => Math.round(xs.reduce((a, b) => a + b, 0) / xs.len
 
 export function predict(
   periods: Period[],
-  opts: { defaultCycle?: number; defaultPeriod?: number; count?: number } = {},
+  opts: { defaultCycle?: number; defaultPeriod?: number; count?: number; today?: ISODate } = {},
 ): Prediction {
-  const { defaultCycle = DEFAULT_CYCLE, defaultPeriod = DEFAULT_PERIOD, count = 3 } = opts
+  const { defaultCycle = DEFAULT_CYCLE, defaultPeriod = DEFAULT_PERIOD, count = 3, today } = opts
+  // Periods starting after today are likely mistakes; never base predictions on them.
+  if (today) periods = periods.filter((p) => p.start <= today)
   const cycles: number[] = []
   for (let i = 1; i < periods.length; i++) {
     const c = diffDays(periods[i - 1].start, periods[i].start)
@@ -53,7 +56,9 @@ export function predict(
   }
   const recentCycles = cycles.slice(-WINDOW)
   const avgCycle = recentCycles.length ? mean(recentCycles) : defaultCycle
-  const lengths = periods.slice(-WINDOW).map((p) => p.length)
+  // A period that may still be ongoing (ended today or yesterday) has an unknown final length.
+  const finished = today ? periods.filter((p) => diffDays(p.end, today) > 1) : periods
+  const lengths = finished.slice(-WINDOW).map((p) => p.length)
   const avgPeriod = lengths.length ? mean(lengths) : defaultPeriod
 
   const upcoming: UpcomingCycle[] = []
@@ -80,5 +85,6 @@ export function cycleStatus(today: ISODate, periods: Period[], pred: Prediction)
   if (current) return { kind: 'inPeriod', day: diffDays(current.start, today) + 1 }
   const next = pred.upcoming[0]
   if (!next) return { kind: 'none' }
-  return { kind: 'countdown', days: diffDays(today, next.start) }
+  const days = diffDays(today, next.start)
+  return days >= 0 ? { kind: 'countdown', days } : { kind: 'late', days: -days }
 }

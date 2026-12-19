@@ -59,10 +59,26 @@ describe('cycleStatus', () => {
   it('countdown to next period', () => {
     expect(cycleStatus('2026-01-27', periods, pred)).toEqual({ kind: 'countdown', days: 2 })
   })
-  it('countdown goes negative when late', () => {
-    expect(cycleStatus('2026-01-31', periods, pred)).toEqual({ kind: 'countdown', days: -2 })
+  it('late when past predicted start', () => {
+    expect(cycleStatus('2026-01-31', periods, pred)).toEqual({ kind: 'late', days: 2 })
   })
   it('none without data', () => {
     expect(cycleStatus('2026-01-03', [], predict([]))).toEqual({ kind: 'none' })
+  })
+})
+
+describe('review fixes', () => {
+  it('late period reports late kind instead of negative countdown', () => {
+    const periods = [p('2026-10-01'), p('2026-10-29')]
+    expect(cycleStatus('2026-12-05', periods, predict(periods))).toEqual({ kind: 'late', days: 9 })
+  })
+  it('ongoing period does not pull down avgPeriod', () => {
+    const periods = [p('2026-10-01'), p('2026-10-29'), p('2026-11-26', 1)]
+    expect(predict(periods, { today: '2026-11-26' }).avgPeriod).toBe(5)
+  })
+  it('periods after today are ignored for prediction', () => {
+    const periods = [p('2026-10-01'), p('2026-10-29'), p('2027-01-20')]
+    const r = predict(periods, { today: '2026-12-19' })
+    expect(r.upcoming[0].start).toBe('2026-11-26')
   })
 })
