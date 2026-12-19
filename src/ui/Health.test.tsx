@@ -55,6 +55,8 @@ describe('Health', () => {
     expect(within(result).getByText('Cân đối')).toBeInTheDocument()
     expect(within(result).queryByText('19,5')).toBeNull()
     expect(screen.queryByText(/50 kg/)).toBeNull()
+    expect(screen.queryByText(/lít/)).toBeNull()
+    expect(screen.queryByText(/kcal/)).toBeNull()
   })
 
   it('shows food tips for the current phase with the water-weight note before the period', async () => {
@@ -62,5 +64,14 @@ describe('Health', () => {
     const tips = await screen.findByRole('region', { name: 'Ăn gì hôm nay' })
     expect(within(tips).getByText('Sắp tới kỳ')).toBeInTheDocument()
     expect(within(tips).getByText(/tăng 1–2 kg/)).toBeInTheDocument()
+  })
+
+  it('ignores weigh-ins dated after today', async () => {
+    await updateSettings({ heightCm: 160 })
+    await saveWeight('2026-12-19', 50)
+    await saveWeight('2027-01-05', 70)
+    renderHealth()
+    const result = await screen.findByRole('region', { name: 'Thể trạng' })
+    expect(within(result).getByText('Cân đối')).toBeInTheDocument()
   })
 })

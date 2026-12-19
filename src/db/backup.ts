@@ -34,11 +34,12 @@ const isWeighIn = (v: unknown): v is WeighIn =>
   !!v && typeof v === 'object' && isISODate((v as WeighIn).date) && isWeight((v as WeighIn).kg)
 
 export type Profile = Pick<Settings, 'heightCm' | 'birthYear' | 'activity' | 'hideWeight'>
-const optNum = (v: unknown) => v === undefined || (typeof v === 'number' && Number.isFinite(v))
+const optRange = (v: unknown, lo: number, hi: number) =>
+  v === undefined || (typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi)
 function isProfile(v: unknown): v is Profile {
   if (!v || typeof v !== 'object') return false
   const p = v as Record<string, unknown>
-  return optNum(p.heightCm) && optNum(p.birthYear) &&
+  return optRange(p.heightCm, 100, 220) && optRange(p.birthYear, 1900, new Date().getFullYear()) &&
     (p.activity === undefined || ACTIVITY.includes(p.activity as string)) &&
     (p.hideWeight === undefined || typeof p.hideWeight === 'boolean')
 }
@@ -69,7 +70,10 @@ export function parseBackup(json: string): BackupData {
   }
   if (obj.weights !== undefined && !(Array.isArray(obj.weights) && obj.weights.every(isWeighIn))) throw new Error(INVALID)
   if (obj.profile !== undefined && !isProfile(obj.profile)) throw new Error(INVALID)
-  return { days: obj.days as DayLog[], weights: obj.weights as WeighIn[] | undefined, profile: obj.profile as Profile | undefined }
+  const p = obj.profile as Profile | undefined
+  // Copy only health fields so a backup can never touch the lock or other settings.
+  const profile = p && { heightCm: p.heightCm, birthYear: p.birthYear, activity: p.activity, hideWeight: p.hideWeight }
+  return { days: obj.days as DayLog[], weights: obj.weights as WeighIn[] | undefined, profile }
 }
 
 export async function importBackup(json: string): Promise<number> {

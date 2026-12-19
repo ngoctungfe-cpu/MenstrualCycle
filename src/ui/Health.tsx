@@ -78,7 +78,7 @@ export function Health({ today, phase, stickers, onClose }: {
     setNotice('Đã lưu 💕')
   }
 
-  const latest = weights.at(-1)
+  const latest = weights.filter((w) => w.date <= today).at(-1)
   const hide = !!settings.hideWeight
   const value = latest && settings.heightCm ? bmi(latest.kg, settings.heightCm) : null
   const band = value !== null ? bmiBand(value) : null
@@ -104,13 +104,13 @@ export function Health({ today, phase, stickers, onClose }: {
             {!hide && <p className="health-bmi">BMI <strong>{vi(value!)}</strong></p>}
             <p>{band.message}</p>
           </div>
-          <dl className="health-stats">
-            {!hide && (
+          {!hide && (
+            <dl className="health-stats">
               <div><dt>Cân nặng</dt><dd>{vi(latest.kg)} kg{trend !== null && trend !== 0 && <small> ({trend > 0 ? '+' : ''}{vi(trend)} kg/30 ngày)</small>}</dd></div>
-            )}
-            {energy && <div><dt>Năng lượng</dt><dd>khoảng {energy} kcal/ngày</dd></div>}
-            <div><dt>Nước</dt><dd>khoảng {liters(dailyWaterMl(latest.kg))} lít/ngày</dd></div>
-          </dl>
+              {energy && <div><dt>Năng lượng</dt><dd>khoảng {energy} kcal/ngày</dd></div>}
+              <div><dt>Nước</dt><dd>khoảng {liters(dailyWaterMl(latest.kg))} lít/ngày</dd></div>
+            </dl>
+          )}
           {!hide && <WeightChart weights={weights} today={today} />}
         </section>
       ) : (
@@ -152,7 +152,7 @@ export function Health({ today, phase, stickers, onClose }: {
         <div className="switch-row hide-row">
           <span>Ẩn số cân</span>
           <button role="switch" aria-checked={hide} aria-label="Ẩn số cân" className="switch"
-            onClick={() => updateSettings({ hideWeight: !hide })} />
+            onClick={() => { updateSettings({ hideWeight: !hide }).catch(() => setError('Không lưu được. Hãy thử lại.')) }} />
         </div>
       </section>
 

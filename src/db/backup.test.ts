@@ -89,4 +89,16 @@ describe('health data', () => {
     const bad = JSON.stringify({ app: 'period-tracker', version: 1, days: [], weights: [{ date: '2026-12-01', kg: 'x' }] })
     await expect(importBackup(bad)).rejects.toThrow('File sao lưu không hợp lệ')
   })
+  it('a backup profile can only touch health fields, never the Face ID lock', async () => {
+    await updateSettings({ lockEnabled: true, credentialId: 'abc' })
+    const evil = JSON.stringify({ app: 'period-tracker', version: 1, days: [], profile: { heightCm: 160, lockEnabled: false, credentialId: 'x' } })
+    await importBackup(evil)
+    const s = await getSettings()
+    expect([s.lockEnabled, s.credentialId, s.heightCm]).toEqual([true, 'abc', 160])
+  })
+  it('rejects a profile with an impossible height or birth year', async () => {
+    const bad = (profile: object) => JSON.stringify({ app: 'period-tracker', version: 1, days: [], profile })
+    await expect(importBackup(bad({ heightCm: -5 }))).rejects.toThrow('File sao lưu không hợp lệ')
+    await expect(importBackup(bad({ birthYear: 3000 }))).rejects.toThrow('File sao lưu không hợp lệ')
+  })
 })
