@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { db, getSettings, saveDay, type DayLog } from './db'
+import { db, getSettings, saveDay, saveWeight, updateSettings, type DayLog } from './db'
 import { exportBackup, importBackup, markBackedUp } from './backup'
 import { todayISO } from '../domain/dates'
 
@@ -53,5 +53,40 @@ describe('backup', () => {
     const bad = JSON.stringify({ app: 'period-tracker', version: 1, days: [{ date: '2026-13-40', period: true, symptoms: [] }] })
     await expect(importBackup(bad)).rejects.toThrow('File sao lưu không hợp lệ')
     expect(await db.days.count()).toBe(1)
+  })
+})
+
+describe('health data', () => {
+  beforeEach(async () => { await db.weights.clear() })
+
+  it('saveWeight stores one weigh-in per day, rounded to 0.1 kg', async () => {
+    await saveWeight('2026-12-19', 52.34)
+    await saveWeight('2026-12-19', 52.46)
+    expect(await db.weights.toArray()).toEqual([{ date: '2026-12-19', kg: 52.5 }])
+  })
+  it('saveWeight rejects values outside 20–250 kg', async () => {
+    await expect(saveWeight('2026-12-19', 5)).rejects.toThrow()
+    await expect(saveWeight('2026-12-19', Number.NaN)).rejects.toThrow()
+  })
+  it('backup round-trips weights and the health profile', async () => {
+    await saveWeight('2026-12-01', 52)
+    await updateSettings({ heightCm: 158, birthYear: 1990, activity: 'vua', hideWeight: true })
+    const json = await exportBackup()
+    await db.weights.clear()
+    await db.settings.clear()
+    await importBackup(json)
+    expect(await db.weights.toArray()).toEqual([{ date: '2026-12-01', kg: 52 }])
+    const s = await getSettings()
+    expect([s.heightCm, s.birthYear, s.activity, s.hideWeight]).toEqual([158, 1990, 'vua', true])
+  })
+  it('an old backup without weights still imports and keeps current weights', async () => {
+    await saveWeight('2026-12-01', 52)
+    const old = JSON.stringify({ app: 'period-tracker', version: 1, days: [a] })
+    expect(await importBackup(old)).toBe(1)
+    expect(await db.weights.count()).toBe(1)
+  })
+  it('rejects a backup with a bad weight row', async () => {
+    const bad = JSON.stringify({ app: 'period-tracker', version: 1, days: [], weights: [{ date: '2026-12-01', kg: 'x' }] })
+    await expect(importBackup(bad)).rejects.toThrow('File sao lưu không hợp lệ')
   })
 })

@@ -67,7 +67,7 @@ export function Settings({ onClose }: { onClose: () => void }) {
     if (!file) return
     const json = await file.text()
     try {
-      setPending({ json, count: parseBackup(json).length })
+      setPending({ json, count: parseBackup(json).days.length })
     } catch (e) {
       setError((e as Error).message)
     }
