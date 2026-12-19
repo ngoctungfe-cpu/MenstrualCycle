@@ -320,3 +320,33 @@ legend { font-size: 0.875rem; color: var(--muted); margin-bottom: 8px; padding: 
   border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink);
 }
 .code { width: 100%; font: 0.75rem/1.4 ui-monospace, monospace; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); margin-bottom: 10px; word-break: break-all; }
+
+/* Health */
+.health { background: var(--tint); min-height: 100dvh; }
+.health-card {
+  display: grid; grid-template-columns: 96px 1fr; gap: 4px 16px; align-items: center;
+  margin: 8px 0 4px; padding: 20px; border-radius: 28px; background: var(--surface);
+}
+.health-sticker { width: 96px; height: 96px; object-fit: contain; }
+.health-sticker.emoji { font-size: 4rem; text-align: center; }
+.health-band h2 { margin: 0; font-size: 1.75rem; letter-spacing: -0.01em; }
+.health-band p { margin: 4px 0 0; color: var(--muted); line-height: 1.45; }
+.health-band .health-bmi { color: var(--ink); }
+.health-stats { grid-column: 1 / -1; display: grid; gap: 10px; margin: 16px 0 0; padding-top: 16px; border-top: 1px dashed var(--line); }
+.health-stats div { display: flex; justify-content: space-between; gap: 12px; }
+.health-stats dt { color: var(--muted); }
+.health-stats dd { margin: 0; font-weight: 700; text-align: right; }
+.health-stats small { font-weight: 500; color: var(--muted); }
+.weight-chart { grid-column: 1 / -1; width: 100%; height: auto; margin-top: 14px; color: var(--ink); }
+.health-empty { padding: 24px 0 8px; font-size: 1.0625rem; }
+.tips-head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.tips-sticker { width: 56px; height: 56px; object-fit: contain; }
+.tips-sticker.emoji { font-size: 2.5rem; }
+.tips-head h2 { margin: 0; }
+.tips-phase { margin: 2px 0 0; color: var(--blood); font-weight: 700; }
+.tips ul { margin: 0 0 12px; padding-left: 20px; line-height: 1.6; }
+.health .chips { margin: 4px 0 16px; }
+.health .btn.save { margin-top: 8px; }
+.hide-row { padding-top: 20px; }
+.disclaimer { margin-top: 20px; font-size: 0.8125rem; }
+.topbar .health-btn { margin-left: auto; }

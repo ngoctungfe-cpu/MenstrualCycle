@@ -17,13 +17,15 @@ import { DayEditor } from './DayEditor'
 import { Header } from './Header'
 import { LockScreen } from './LockScreen'
 import { Settings } from './Settings'
+import { Health } from './Health'
+import { healthPhase } from '../domain/health'
 
 export function App() {
   const today = useToday()
   const days = useLiveQuery(() => db.days.toArray(), [])
   const settings = useLiveQuery(() => getSettings(), [])
   const [editing, setEditing] = useState<ISODate | null>(null)
-  const [page, setPage] = useState<'home' | 'settings'>('home')
+  const [page, setPage] = useState<'home' | 'settings' | 'health'>('home')
   const [unlocked, setUnlocked] = useState(false)
   const [welcomed, setWelcomed] = useState(false)
   const stickersRow = useLiveQuery(async () => ({ value: await getStickers() }), [])
@@ -48,11 +50,15 @@ export function App() {
     const fertile = lastStart && next
       ? { start: diffDays(lastStart, next.fertileStart) + 1, end: diffDays(lastStart, next.fertileEnd) + 1 }
       : null
+    const status = cycleStatus(today, periods, prediction)
+    const next0 = prediction.upcoming[0]
+    const fertileToday = !!next0 && today >= next0.fertileStart && today <= next0.fertileEnd
     const moods = new Map((days ?? []).filter((d) => d.mood).map((d) => [d.date, d.mood!]))
     return {
       logged: new Set(periodDays),
       prediction,
-      status: cycleStatus(today, periods, prediction),
+      status,
+      phase: healthPhase(status, fertileToday),
       mood: mascotFor(today, periods, prediction),
       position,
       fertile,
@@ -88,11 +94,20 @@ export function App() {
   }
 
   if (page === 'settings') return <Settings onClose={() => setPage('home')} />
+  if (page === 'health') {
+    return <Health today={today} phase={view.phase} stickers={stickers} onClose={() => setPage('home')} />
+  }
 
   return (
     <div className={`app mood-${view.mood}`}>
       <div className="topbar">
         <span className="brand">Vợ iu 💕</span>
+        <button className="icon-btn health-btn" aria-label="Sức khoẻ" onClick={() => setPage('health')}>
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
+            <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
+            <path d="M8 12h2.2l1.2-2 1.6 4 1.2-2H16" strokeLinecap="round" />
+          </svg>
+        </button>
         <button className="icon-btn gear" aria-label="Cài đặt" onClick={() => setPage('settings')}>
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
             <circle cx="12" cy="12" r="3" />

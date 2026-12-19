@@ -19,4 +19,14 @@ describe('App', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Để sau' }))
     expect(await screen.findByRole('button', { name: 'Ghi hôm nay' })).toBeInTheDocument()
   })
+
+  it('opens the health page from the top bar and comes back', async () => {
+    render(<App />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Vào thôi' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Để sau' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Sức khoẻ' }))
+    expect(await screen.findByRole('region', { name: 'Ăn gì hôm nay' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Quay lại' }))
+    expect(await screen.findByRole('button', { name: 'Ghi hôm nay' })).toBeInTheDocument()
+  })
 })
