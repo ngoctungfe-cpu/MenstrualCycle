@@ -18,6 +18,8 @@ import { Header } from './Header'
 import { LockScreen } from './LockScreen'
 import { Settings } from './Settings'
 import { Health } from './Health'
+import { Insights } from './Insights'
+import { PeriodSheet } from './PeriodSheet'
 import { healthPhase } from '../domain/health'
 
 export function App() {
@@ -25,6 +27,7 @@ export function App() {
   const days = useLiveQuery(() => db.days.toArray(), [])
   const settings = useLiveQuery(() => getSettings(), [])
   const [editing, setEditing] = useState<ISODate | null>(null)
+  const [recording, setRecording] = useState(false)
   const [page, setPage] = useState<'home' | 'settings' | 'health'>('home')
   const [unlocked, setUnlocked] = useState(false)
   const [welcomed, setWelcomed] = useState(false)
@@ -56,6 +59,7 @@ export function App() {
     const moods = new Map((days ?? []).filter((d) => d.mood).map((d) => [d.date, d.mood!]))
     return {
       logged: new Set(periodDays),
+      periods,
       prediction,
       status,
       phase: healthPhase(status, fertileToday),
@@ -124,10 +128,13 @@ export function App() {
       )}
       <Calendar today={today} logged={logged} prediction={prediction} onSelect={setEditing}
         moods={view.moods} stickers={stickers} />
+      <Insights periods={view.periods} prediction={prediction} today={today} stickers={stickers} />
       <Memories photos={packPhotos(stickers)} />
       <div className="dock">
-        <button className="btn primary wide" onClick={() => setEditing(today)}>Ghi hôm nay</button>
+        <button className="btn ghost" onClick={() => setRecording(true)}>Ghi kỳ kinh</button>
+        <button className="btn primary" onClick={() => setEditing(today)}>Ghi hôm nay</button>
       </div>
+      {recording && <PeriodSheet today={today} onClose={() => setRecording(false)} />}
       {editing && <DayEditor date={editing} onClose={() => setEditing(null)} stickers={stickers} />}
     </div>
   )

@@ -29,4 +29,13 @@ describe('App', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Quay lại' }))
     expect(await screen.findByRole('button', { name: 'Ghi hôm nay' })).toBeInTheDocument()
   })
+
+  it('records a whole period from the dock and shows the analysis', async () => {
+    render(<App />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Vào thôi' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Để sau' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Ghi kỳ kinh' }))
+    expect(await screen.findByRole('dialog', { name: 'Ghi kỳ kinh' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Phân tích chu kỳ' })).toBeInTheDocument()
+  })
 })
