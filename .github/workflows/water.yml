@@ -2,12 +2,14 @@ name: Water reminder
 
 on:
   schedule:
-    # Every 2 hours from 08:00 to 22:00 Vietnam time (UTC+7) = 01:00–15:00 UTC
-    - cron: '0 1-15/2 * * *'
+    # Every 2 hours from 08:00 to 22:00 Vietnam time (UTC+7) = 01:17–15:17 UTC.
+    # Minute 17 avoids the top-of-hour rush when GitHub delays scheduled jobs.
+    - cron: '17 1-15/2 * * *'
   workflow_dispatch:
 
 permissions:
   contents: read
+  actions: write
 
 jobs:
   remind:
@@ -23,3 +25,10 @@ jobs:
         env:
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
           PUSH_SUBSCRIPTION: ${{ secrets.PUSH_SUBSCRIPTION }}
+      # GitHub disables scheduled workflows after 60 days without repo activity.
+      # Re-enabling the workflow resets that timer, so reminders never silently stop.
+      - name: Keep schedule alive
+        if: always()
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/water.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}

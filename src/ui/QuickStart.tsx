@@ -10,7 +10,11 @@ export function QuickStart({ today, onDone }: { today: ISODate; onDone: () => vo
   const [error, setError] = useState('')
 
   const save = async () => {
-    if (!start || start > today) {
+    if (!start) {
+      setError('Chọn ngày bắt đầu nhé')
+      return
+    }
+    if (start > today) {
       setError('Chọn một ngày trong quá khứ nhé')
       return
     }

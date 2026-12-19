@@ -32,3 +32,12 @@ describe('QuickStart', () => {
     expect(onDone).toHaveBeenCalled()
   })
 })
+
+describe('QuickStart empty date', () => {
+  it('asks to pick a date when empty', async () => {
+    render(<QuickStart today="2026-12-19" onDone={vi.fn()} />)
+    fireEvent.change(screen.getByLabelText('Ngày bắt đầu kỳ gần nhất'), { target: { value: '' } })
+    await userEvent.click(screen.getByRole('button', { name: 'Lưu và bắt đầu' }))
+    expect(screen.getByRole('alert')).toHaveTextContent('Chọn ngày bắt đầu nhé')
+  })
+})

@@ -3,7 +3,6 @@
 import * as webpush from 'web-push'
 import { readFileSync } from 'node:fs'
 
-const pub = readFileSync(new URL('../src/push/config.ts', import.meta.url), 'utf8').match(/'([A-Za-z0-9_-]{60,})'/)[1]
 const priv = process.env.VAPID_PRIVATE_KEY
 const raw = process.env.PUSH_SUBSCRIPTION
 if (!priv || !raw) {
@@ -21,17 +20,33 @@ const MESSAGES = [
 const hourVN = (new Date().getUTCHours() + 7) % 24
 const body = MESSAGES[(hourVN + new Date().getUTCDate()) % MESSAGES.length]
 
+const pub = readFileSync(new URL('../src/push/config.ts', import.meta.url), 'utf8').match(/'([A-Za-z0-9_-]{60,})'/)?.[1]
+if (!pub) throw new Error('VAPID public key not found in src/push/config.ts')
+
 webpush.setVapidDetails('https://github.com/ngoctungfe-cpu/menstrualcycle', pub, priv)
-const parsed = JSON.parse(raw)
+let parsed
+try {
+  parsed = JSON.parse(raw)
+} catch {
+  console.error('PUSH_SUBSCRIPTION is not valid JSON. Paste the code from the app again.')
+  process.exit(1)
+}
 const subs = Array.isArray(parsed) ? parsed : [parsed]
 let failed = 0
+let expired = 0
 for (const sub of subs) {
   try {
     await webpush.sendNotification(sub, JSON.stringify({ title: 'Vợ iu ơi 💕', body, tag: 'water' }), { TTL: 3600, urgency: 'normal' })
     console.log('sent', new URL(sub.endpoint).host)
   } catch (e) {
-    failed++
-    console.error('failed', e.statusCode ?? '', e.body ?? e.message)
+    if (e.statusCode === 404 || e.statusCode === 410) {
+      expired++
+      console.warn('Subscription expired: open the app, tap "Bật nhắc uống nước" again and update the PUSH_SUBSCRIPTION secret.')
+    } else {
+      failed++
+      console.error('failed', e.statusCode ?? '', e.message)
+    }
   }
 }
-if (failed === subs.length) process.exit(1)
+// Expired subscriptions are a "re-subscribe" chore, not a broken job; real errors fail the run.
+if (failed > 0 && failed + expired === subs.length) process.exit(1)

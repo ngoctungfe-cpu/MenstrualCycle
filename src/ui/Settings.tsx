@@ -127,11 +127,12 @@ export function Settings({ onClose }: { onClose: () => void }) {
         )}
       </section>
 
-      {push.pushSupported() && (
-        <section className="group">
+      <section className="group">
           <h2>Nhắc uống nước</h2>
           {!push.isStandalone() ? (
             <p className="hint">Mở app từ màn hình chính (không phải trong Safari) để bật thông báo.</p>
+          ) : !push.pushSupported() ? (
+            <p className="hint">Cần iOS 16.4 trở lên để nhận thông báo. Hãy cập nhật iPhone rồi mở lại app.</p>
           ) : (
             <>
               <p className="hint">Mỗi 2 tiếng từ 8h đến 22h, app sẽ nhắc vợ uống nước 💧</p>
@@ -145,8 +146,7 @@ export function Settings({ onClose }: { onClose: () => void }) {
               )}
             </>
           )}
-        </section>
-      )}
+      </section>
 
       {lockSupported() && (
         <section className="group">

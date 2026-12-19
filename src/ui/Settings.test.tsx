@@ -85,3 +85,20 @@ describe('water reminders', () => {
     expect(screen.getByText(/Mở app từ màn hình chính/)).toBeInTheDocument()
   })
 })
+
+describe('water reminders in Safari on iOS', () => {
+  it('shows the Home Screen hint even when push is unavailable in the browser tab', async () => {
+    const push = await import('../push/subscribe')
+    vi.spyOn(push, 'pushSupported').mockReturnValue(false)
+    vi.spyOn(push, 'isStandalone').mockReturnValue(false)
+    render(<Settings onClose={() => {}} />)
+    expect(screen.getByText(/Mở app từ màn hình chính/)).toBeInTheDocument()
+  })
+  it('explains the iOS version requirement when installed but unsupported', async () => {
+    const push = await import('../push/subscribe')
+    vi.spyOn(push, 'pushSupported').mockReturnValue(false)
+    vi.spyOn(push, 'isStandalone').mockReturnValue(true)
+    render(<Settings onClose={() => {}} />)
+    expect(screen.getByText(/iOS 16.4/)).toBeInTheDocument()
+  })
+})
