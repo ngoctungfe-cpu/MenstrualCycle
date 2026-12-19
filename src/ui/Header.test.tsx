@@ -31,3 +31,14 @@ describe('Header', () => {
     expect(screen.getByRole('heading')).toHaveTextContent('Chạm vào một ngày để ghi kỳ kinh')
   })
 })
+
+describe('Header mascot', () => {
+  it('tapping the sticker shows hearts and a new sweet message', async () => {
+    const { default: userEvent } = await import('@testing-library/user-event')
+    const { container } = render(<Header status={{ kind: 'countdown', days: 10 }} prediction={pred} today="2026-12-19" mood="hon" />)
+    const before = container.querySelector('.hero-msg')!.textContent
+    await userEvent.click(screen.getByRole('button', { name: 'Chạm vào sticker' }))
+    expect(container.querySelector('.hero-msg')!.textContent).not.toBe(before)
+    expect(container.querySelectorAll('.heart').length).toBeGreaterThan(0)
+  })
+})

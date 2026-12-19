@@ -5,6 +5,7 @@ import { removePeriod, savePeriod } from '../db/periods'
 import { DEFAULT_CYCLE, findPeriods } from '../domain/cycles'
 import { addDays, type ISODate } from '../domain/dates'
 import { periodRange } from '../domain/insights'
+import { HeartBurst } from './HeartBurst'
 
 const LENGTHS = [3, 4, 5, 6, 7, 8]
 const dmy = (d: ISODate) => d.split('-').reverse().join('/')
@@ -16,6 +17,7 @@ export function PeriodSheet({ today, onClose }: { today: ISODate; onClose: () =>
   const [length, setLength] = useState(5)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [saves, setSaves] = useState(0)
   const [confirming, setConfirming] = useState<ISODate | null>(null)
 
   const save = async () => {
@@ -26,6 +28,7 @@ export function PeriodSheet({ today, onClose }: { today: ISODate; onClose: () =>
     await savePeriod(periodRange(start, length, today))
     setNotice(`Đã ghi kỳ ${dmy(start)}. Ghi tiếp tháng trước nếu nhớ nha.`)
     setStart(addDays(start, -DEFAULT_CYCLE))
+    setSaves((n) => n + 1)
   }
 
   return (
@@ -50,7 +53,7 @@ export function PeriodSheet({ today, onClose }: { today: ISODate; onClose: () =>
         {notice && <p className="notice">{notice}</p>}
         <div className="sheet-actions">
           <button className="btn ghost" onClick={onClose}>Xong</button>
-          <button className="btn primary" onClick={save}>Lưu kỳ này</button>
+          <button className="btn primary burst-host" onClick={save}>Lưu kỳ này<HeartBurst burstKey={saves} /></button>
         </div>
 
         {periods.length > 0 && (

@@ -31,9 +31,9 @@ export const MESSAGES: Record<MoodKey, string[]> = {
   ],
 }
 
-/** Same message all day, changes day to day. */
-export function pickMessage(mood: MoodKey, today: ISODate): string {
+/** Same message all day, changes day to day; `taps` steps through the rest of the list. */
+export function pickMessage(mood: MoodKey, today: ISODate, taps = 0): string {
   const list = MESSAGES[mood]
   const seed = [...today].reduce((a, c) => a + c.charCodeAt(0), 0)
-  return list[seed % list.length]
+  return list[(seed + taps) % list.length]
 }

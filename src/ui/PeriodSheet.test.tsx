@@ -48,3 +48,13 @@ describe('PeriodSheet', () => {
     expect(await db.days.count()).toBe(0)
   })
 })
+
+describe('PeriodSheet celebration', () => {
+  it('bursts hearts after saving', async () => {
+    const { container } = render(<PeriodSheet today="2026-12-19" onClose={() => {}} />)
+    setDate('2026-12-03')
+    await userEvent.click(screen.getByRole('button', { name: 'Lưu kỳ này' }))
+    await screen.findByText(/Đã ghi kỳ/)
+    expect(container.querySelectorAll('.heart').length).toBeGreaterThan(0)
+  })
+})

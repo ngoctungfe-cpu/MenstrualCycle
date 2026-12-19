@@ -1,9 +1,12 @@
+import { useState } from 'react'
 import type { CycleStatus, Prediction } from '../domain/cycles'
 import type { ISODate } from '../domain/dates'
 import { pickMessage } from '../domain/messages'
 import { moodByKey, type MoodKey } from '../domain/mood'
 import { CycleRing } from './CycleRing'
 import { MoodIcon, type Stickers } from './MoodIcon'
+import { HeartBurst } from './HeartBurst'
+import { useCountUp } from './hooks/useCountUp'
 
 type Parts = { pre: string; big?: string; post: string }
 
@@ -34,20 +37,25 @@ type Props = {
 
 export function Header({ status, prediction, today, mood = 'hon', stickers, position = null, fertile = null }: Props) {
   const p = parts(status)
+  const [taps, setTaps] = useState(0)
+  const big = useCountUp(p.big)
   const soon = status.kind === 'countdown' && status.days >= 1 && status.days <= 2
   return (
     <header className={`hero hero-${status.kind}`}>
       <CycleRing position={position} periodLength={prediction.avgPeriod} fertile={fertile}>
         <h1>
           <span className="hero-pre">{p.pre}</span>{' '}
-          {p.big && <><span className="hero-big">{p.big}</span>{' '}</>}
+          {p.big && <><span className="hero-big">{big}</span>{' '}</>}
           <span className="hero-post">{p.post}</span>
         </h1>
       </CycleRing>
-      <div className="hero-mascot">
-        <MoodIcon label={moodByKey(mood).label} stickers={stickers} className="mascot-img" />
-      </div>
-      {today && <p className="hero-msg">{pickMessage(mood, today)}</p>}
+      <button type="button" className="hero-mascot" aria-label="Chạm vào sticker" onClick={() => setTaps((t) => t + 1)}>
+        <span className={`mascot-bob${taps ? ' boing' : ''}`} key={taps}>
+          <MoodIcon label={moodByKey(mood).label} stickers={stickers} className="mascot-img" />
+        </span>
+        <HeartBurst burstKey={taps} />
+      </button>
+      {today && <p className="hero-msg" key={taps} aria-live="polite">{pickMessage(mood, today, taps)}</p>}
       {status.kind !== 'none' && (
         <p className="hero-sub">
           Chu kỳ trung bình {prediction.avgCycle} ngày, hành kinh {prediction.avgPeriod} ngày
