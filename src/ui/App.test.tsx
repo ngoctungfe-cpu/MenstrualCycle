@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { App } from './App'
-import { db } from '../db/db'
+import { db, saveDay } from '../db/db'
 
 beforeEach(async () => {
   await db.days.clear()
@@ -37,5 +37,13 @@ describe('App', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Ghi kỳ kinh' }))
     expect(await screen.findByRole('dialog', { name: 'Ghi kỳ kinh' })).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Phân tích chu kỳ' })).toBeInTheDocument()
+  })
+
+  it('keeps the backup reminder off the home screen, as a dot on the settings button', async () => {
+    await saveDay({ date: '2026-12-01', period: true, symptoms: [] })
+    render(<App />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Vào thôi' }))
+    expect(await screen.findByRole('button', { name: 'Cài đặt, chưa sao lưu' })).toBeInTheDocument()
+    expect(screen.queryByText(/Chạm để sao lưu/)).toBeNull()
   })
 })

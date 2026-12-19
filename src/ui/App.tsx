@@ -102,6 +102,8 @@ export function App() {
     return <Health today={today} phase={view.phase} stickers={stickers} onClose={() => setPage('home')} />
   }
 
+  const needsBackup = needsBackupReminder(settings, today, days.length > 0)
+
   return (
     <div className={`app mood-${view.mood}`}>
       <div className="topbar">
@@ -112,7 +114,8 @@ export function App() {
             <path d="M8 12h2.2l1.2-2 1.6 4 1.2-2H16" strokeLinecap="round" />
           </svg>
         </button>
-        <button className="icon-btn gear" aria-label="Cài đặt" onClick={() => setPage('settings')}>
+        <button className={`icon-btn gear${needsBackup ? ' has-dot' : ''}`}
+          aria-label={needsBackup ? 'Cài đặt, chưa sao lưu' : 'Cài đặt'} onClick={() => setPage('settings')}>
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
             <circle cx="12" cy="12" r="3" />
             <path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1" />
@@ -121,11 +124,6 @@ export function App() {
       </div>
       <Header status={status} prediction={prediction} today={today} mood={view.mood}
         stickers={stickers} position={view.position} fertile={view.fertile} />
-      {needsBackupReminder(settings, today, days.length > 0) && (
-        <button className="backup-nudge" onClick={() => setPage('settings')}>
-          Bạn chưa sao lưu dữ liệu trong 30 ngày qua. Chạm để sao lưu.
-        </button>
-      )}
       <Calendar today={today} logged={logged} prediction={prediction} onSelect={setEditing}
         moods={view.moods} stickers={stickers} />
       <Insights periods={view.periods} prediction={prediction} today={today} stickers={stickers} />
