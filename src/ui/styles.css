@@ -149,3 +149,26 @@ legend { font-size: 0.875rem; color: var(--muted); margin-bottom: 8px; padding: 
 }
 .sheet-actions { display: flex; gap: 10px; }
 .sheet-actions .btn { flex: 1; }
+
+/* Settings */
+.page { max-width: 480px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 12px) 20px calc(env(safe-area-inset-bottom) + 32px); }
+.group { padding: 20px 0; border-bottom: 1px solid var(--line); }
+.group h2 { margin: 0 0 8px; font-size: 1.0625rem; }
+.hint { margin: 0 0 16px; color: var(--muted); font-size: 0.9375rem; line-height: 1.5; }
+.group .btn + .btn, .group .btn + .file-btn { margin-top: 10px; }
+.file-btn { display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+.file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.btn.danger { background: var(--blood); color: #fff; }
+.confirm { margin-top: 16px; padding: 16px; background: #fff; border-left: 3px solid var(--blood); }
+.confirm p { margin: 0 0 12px; }
+.error { color: var(--blood); font-weight: 500; }
+.notice { color: var(--ovulation); }
+.disclaimer { margin-top: 28px; font-size: 0.8125rem; color: var(--muted); }
+.backup-nudge {
+  display: block; width: 100%; text-align: left; margin: 0 0 20px; padding: 12px 14px;
+  border: 0; border-left: 3px solid var(--ink); background: #fff; font-size: 0.9375rem;
+}
+
+/* Lock */
+.lock { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 24px; }
+.lock-title { font-size: 1.5rem; font-weight: 700; margin: 0; }

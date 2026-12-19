@@ -1,5 +1,5 @@
-import { db, updateSettings, type DayLog } from './db'
-import { isISODate, todayISO } from '../domain/dates'
+import { db, updateSettings, type DayLog, type Settings } from './db'
+import { diffDays, isISODate, todayISO, type ISODate } from '../domain/dates'
 
 const APP = 'period-tracker'
 const VERSION = 1
@@ -26,7 +26,13 @@ function isDayLog(v: unknown): v is DayLog {
   )
 }
 
-export async function importBackup(json: string): Promise<number> {
+export function needsBackupReminder(s: Settings, today: ISODate, hasData: boolean): boolean {
+  if (!hasData) return false
+  return !s.lastBackupAt || diffDays(s.lastBackupAt, today) >= 30
+}
+
+/** Validate a backup file and return its days; throws on anything invalid. */
+export function parseBackup(json: string): DayLog[] {
   let data: unknown
   try {
     data = JSON.parse(json)
@@ -37,7 +43,11 @@ export async function importBackup(json: string): Promise<number> {
   if (!obj || obj.app !== APP || obj.version !== VERSION || !Array.isArray(obj.days) || !obj.days.every(isDayLog)) {
     throw new Error(INVALID)
   }
-  const days = obj.days as DayLog[]
+  return obj.days as DayLog[]
+}
+
+export async function importBackup(json: string): Promise<number> {
+  const days = parseBackup(json)
   await db.transaction('rw', db.days, async () => {
     await db.days.clear()
     await db.days.bulkPut(days)
