@@ -1,9 +1,11 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Settings } from './Settings'
 import { needsBackupReminder } from '../db/backup'
 import { db, saveDay } from '../db/db'
+
+afterEach(() => vi.restoreAllMocks())
 
 beforeEach(async () => {
   await db.days.clear()
@@ -62,5 +64,24 @@ describe('export via share sheet', () => {
     await new Promise((r) => setTimeout(r, 50))
     expect((await db.settings.get('main'))?.lastBackupAt).toBeUndefined()
     expect(screen.queryByText(/Đã sao lưu/)).toBeNull()
+  })
+})
+
+describe('water reminders', () => {
+  it('shows the code to send after enabling notifications', async () => {
+    const push = await import('../push/subscribe')
+    vi.spyOn(push, 'pushSupported').mockReturnValue(true)
+    vi.spyOn(push, 'isStandalone').mockReturnValue(true)
+    vi.spyOn(push, 'enablePush').mockResolvedValue('{"endpoint":"https://push.example/x"}')
+    render(<Settings onClose={() => {}} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Bật nhắc uống nước' }))
+    expect(await screen.findByLabelText('Mã thông báo')).toHaveValue('{"endpoint":"https://push.example/x"}')
+  })
+  it('tells her to open from the Home Screen first', async () => {
+    const push = await import('../push/subscribe')
+    vi.spyOn(push, 'pushSupported').mockReturnValue(true)
+    vi.spyOn(push, 'isStandalone').mockReturnValue(false)
+    render(<Settings onClose={() => {}} />)
+    expect(screen.getByText(/Mở app từ màn hình chính/)).toBeInTheDocument()
   })
 })

@@ -319,3 +319,4 @@ legend { font-size: 0.875rem; color: var(--muted); margin-bottom: 8px; padding: 
   width: 100%; min-height: 48px; padding: 0 14px; font: inherit; font-size: 1rem;
   border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink);
 }
+.code { width: 100%; font: 0.75rem/1.4 ui-monospace, monospace; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); margin-bottom: 10px; word-break: break-all; }

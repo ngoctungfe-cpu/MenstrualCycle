@@ -3,6 +3,7 @@ import { exportBackup, importBackup, markBackedUp, parseBackup } from '../db/bac
 import { getSettings, updateSettings, type Settings as SettingsT } from '../db/db'
 import { todayISO } from '../domain/dates'
 import { lockSupported, registerLock } from '../lock/webauthn'
+import * as push from '../push/subscribe'
 
 type Pending = { json: string; count: number }
 
@@ -11,6 +12,24 @@ export function Settings({ onClose }: { onClose: () => void }) {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [pending, setPending] = useState<Pending | null>(null)
+  const [pushCode, setPushCode] = useState('')
+
+  const turnOnWater = async () => {
+    setError('')
+    try {
+      setPushCode(await push.enablePush())
+    } catch (e) {
+      setError((e as Error).message)
+    }
+  }
+  const copyCode = async () => {
+    try {
+      await navigator.clipboard.writeText(pushCode)
+      setNotice('Đã sao chép. Gửi mã này cho Tùng qua Zalo nhé.')
+    } catch {
+      setNotice('Chạm giữ vào ô mã để sao chép.')
+    }
+  }
 
   const reload = () => getSettings().then(setSettings)
   useEffect(() => { reload() }, [])
@@ -107,6 +126,27 @@ export function Settings({ onClose }: { onClose: () => void }) {
           </div>
         )}
       </section>
+
+      {push.pushSupported() && (
+        <section className="group">
+          <h2>Nhắc uống nước</h2>
+          {!push.isStandalone() ? (
+            <p className="hint">Mở app từ màn hình chính (không phải trong Safari) để bật thông báo.</p>
+          ) : (
+            <>
+              <p className="hint">Mỗi 2 tiếng từ 8h đến 22h, app sẽ nhắc vợ uống nước 💧</p>
+              <button className="btn primary wide" onClick={turnOnWater}>Bật nhắc uống nước</button>
+              {pushCode && (
+                <div className="confirm">
+                  <label htmlFor="push-code"><p>Gửi mã này cho Tùng để hoàn tất:</p></label>
+                  <textarea id="push-code" aria-label="Mã thông báo" className="code" readOnly rows={4} value={pushCode} />
+                  <button className="btn ghost wide" onClick={copyCode}>Sao chép mã</button>
+                </div>
+              )}
+            </>
+          )}
+        </section>
+      )}
 
       {lockSupported() && (
         <section className="group">
