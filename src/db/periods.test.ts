@@ -24,3 +24,12 @@ describe('removePeriod', () => {
     expect(days).toEqual([{ date: '2026-11-02', period: false, symptoms: [], note: 'đau' }])
   })
 })
+
+describe('savePeriod over an existing nearby period', () => {
+  it('replaces a period that overlaps or touches the new one instead of merging', async () => {
+    await savePeriod(['2026-11-01', '2026-11-02', '2026-11-03', '2026-11-04', '2026-11-05'])
+    await savePeriod(['2026-11-06', '2026-11-07', '2026-11-08'])
+    const days = (await db.days.filter((d) => d.period).toArray()).map((d) => d.date)
+    expect(days).toEqual(['2026-11-06', '2026-11-07', '2026-11-08'])
+  })
+})

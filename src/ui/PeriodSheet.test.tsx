@@ -43,6 +43,8 @@ describe('PeriodSheet', () => {
     setDate('2026-12-03')
     await userEvent.click(screen.getByRole('button', { name: 'Lưu kỳ này' }))
     await userEvent.click(await screen.findByRole('button', { name: 'Xoá kỳ 03/12/2026' }))
+    expect(await db.days.count()).toBe(5)
+    await userEvent.click(await screen.findByRole('button', { name: 'Chắc chắn xoá kỳ 03/12/2026' }))
     expect(await db.days.count()).toBe(0)
   })
 })

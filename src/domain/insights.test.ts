@@ -48,7 +48,37 @@ describe('analyzeCycles', () => {
   })
 })
 
+describe('analyzeCycles — review cases', () => {
+  const today = '2026-12-19'
+  it('does not call one or two cycles regular yet', () => {
+    const a = analyzeCycles(periodsFrom(['2026-10-24', '2026-11-21']), today)
+    expect(a.verdict).toBe('chua-du')
+    expect(a.avgCycle).toBe(28)
+  })
+  it('warns when the current gap is far past the usual cycle', () => {
+    const a = analyzeCycles(periodsFrom(['2026-08-01', '2026-08-29', '2026-09-26', '2026-10-24']), today)
+    expect(a.findings.some((f) => f.level === 'warn' && /trễ/.test(f.text))).toBe(true)
+    expect(a.mood).toBe('lo')
+  })
+  it('warns about a gap longer than 60 days', () => {
+    const a = analyzeCycles(periodsFrom(['2026-03-01', '2026-06-01', '2026-06-29', '2026-07-27', '2026-08-24']), '2026-08-30')
+    expect(a.findings.some((f) => f.level === 'warn' && /60 ngày/.test(f.text))).toBe(true)
+  })
+})
+
 describe('upcomingTodos', () => {
+  it('when the period is late, only says it is late', () => {
+    const periods = periodsFrom(['2026-10-07', '2026-11-04'])
+    const pred = predict(periods, { today: '2026-12-10' })
+    const todos = upcomingTodos(pred, '2026-12-10')
+    expect(todos).toHaveLength(1)
+    expect(todos[0].text).toMatch(/trễ/)
+  })
+  it('labels fertile days as an estimate, not contraception', () => {
+    const periods = periodsFrom(['2026-12-03'])
+    const t = upcomingTodos(predict(periods, { today: '2026-12-04' }), '2026-12-04')
+    expect(t.find((x) => /thụ thai/.test(x.text))!.text).toMatch(/không dùng để tránh thai/)
+  })
   it('gives dated actions for the next cycle', () => {
     const periods = periodsFrom(['2026-10-07', '2026-11-04', '2026-12-03'])
     const pred = predict(periods, { today: '2026-12-10' })

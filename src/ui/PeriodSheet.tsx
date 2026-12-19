@@ -16,6 +16,7 @@ export function PeriodSheet({ today, onClose }: { today: ISODate; onClose: () =>
   const [length, setLength] = useState(5)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [confirming, setConfirming] = useState<ISODate | null>(null)
 
   const save = async () => {
     setError('')
@@ -35,7 +36,7 @@ export function PeriodSheet({ today, onClose }: { today: ISODate; onClose: () =>
         <p className="hint">Chọn ngày bắt đầu và số ngày, app sẽ đánh dấu cả kỳ. Ghi càng nhiều tháng cũ, phân tích càng chuẩn.</p>
         <label className="field">
           <span>Ngày bắt đầu</span>
-          <input type="date" value={start} max={today} onChange={(e) => setStart(e.target.value)} />
+          <input type="date" value={start} max={today} onChange={(e) => { setStart(e.target.value); setError('') }} />
         </label>
         <fieldset>
           <legend>Kéo dài</legend>
@@ -58,8 +59,13 @@ export function PeriodSheet({ today, onClose }: { today: ISODate; onClose: () =>
             <ul className="period-list" aria-label="Các kỳ đã ghi">
               {periods.map((p) => (
                 <li key={p.start}>
-                  <span>{dmy(p.start)} <small>· {p.length} ngày</small></span>
-                  <button className="link-btn" aria-label={`Xoá kỳ ${dmy(p.start)}`} onClick={() => removePeriod(p)}>Xoá</button>
+                  <span>{dmy(p.start)} <small>· {p.length} ngày, đến {dmy(p.end).slice(0, 5)}</small></span>
+                  {confirming === p.start ? (
+                    <button className="link-btn" aria-label={`Chắc chắn xoá kỳ ${dmy(p.start)}`}
+                      onClick={async () => { await removePeriod(p); setConfirming(null) }}>Chắc chưa?</button>
+                  ) : (
+                    <button className="link-btn" aria-label={`Xoá kỳ ${dmy(p.start)}`} onClick={() => setConfirming(p.start)}>Xoá</button>
+                  )}
                 </li>
               ))}
             </ul>
