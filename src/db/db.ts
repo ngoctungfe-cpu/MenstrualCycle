@@ -17,6 +17,7 @@ export type Settings = {
   lockEnabled: boolean
   credentialId?: string
   lastBackupAt?: ISODate
+  onboarded?: boolean
 }
 
 export type MediaRow = { key: 'stickers'; value: Record<string, string>; rev?: string }

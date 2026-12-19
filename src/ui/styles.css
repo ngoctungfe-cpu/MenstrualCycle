@@ -310,3 +310,12 @@ legend { font-size: 0.875rem; color: var(--muted); margin-bottom: 8px; padding: 
 .welcome-anniv { margin: 0 0 10px; font-weight: 700; color: #ffd36e; }
 .welcome:not(.has-photos) .welcome-anniv { color: var(--blood); }
 @media (max-width: 390px) { .hero-mascot { width: 84px; height: 84px; right: -6px; } }
+
+/* Quick start */
+.quickstart h1 { font-size: 1.75rem; margin: 24px 0 8px; }
+.field { display: block; margin: 20px 0; }
+.field span { display: block; font-weight: 700; margin-bottom: 8px; }
+.field input {
+  width: 100%; min-height: 48px; padding: 0 14px; font: inherit; font-size: 1rem;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink);
+}

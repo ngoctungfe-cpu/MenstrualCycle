@@ -15,6 +15,8 @@ describe('App', () => {
     render(<App />)
     expect(await screen.findByRole('heading', { name: 'Vợ iu của Tùng' })).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Vào thôi' }))
+    expect(await screen.findByRole('heading', { name: 'Bắt đầu nhanh' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Để sau' }))
     expect(await screen.findByRole('button', { name: 'Ghi hôm nay' })).toBeInTheDocument()
   })
 })

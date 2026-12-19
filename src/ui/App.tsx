@@ -8,6 +8,7 @@ import { cyclePosition, mascotFor } from '../domain/mood'
 import { getStickers, refreshIfPackChanged, unlockStickers } from '../pack/stickers'
 import { Welcome } from './Welcome'
 import { Memories } from './Memories'
+import { QuickStart } from './QuickStart'
 import { packPhotos } from '../pack/content'
 import type { ISODate } from '../domain/dates'
 import { useToday } from './hooks/useToday'
@@ -80,6 +81,10 @@ export function App() {
       <Welcome mood={view.mood} today={today} stickers={stickers}
         onEnter={() => setWelcomed(true)} onUnlock={unlockStickers} />
     )
+  }
+
+  if (days.length === 0 && !settings.onboarded) {
+    return <QuickStart today={today} onDone={() => updateSettings({ onboarded: true })} />
   }
 
   if (page === 'settings') return <Settings onClose={() => setPage('home')} />
