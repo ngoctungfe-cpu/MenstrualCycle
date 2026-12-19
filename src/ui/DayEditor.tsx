@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { db, saveDay, type DayLog, type Flow } from '../db/db'
 import type { ISODate } from '../domain/dates'
-import { FLOWS, MOODS, SYMPTOMS } from './constants'
+import { FLOWS, SYMPTOMS } from './constants'
+import { MOODS } from '../domain/mood'
+import { MoodIcon, type Stickers } from './MoodIcon'
 
 const WEEKDAY_NAMES = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy']
 
@@ -11,7 +13,7 @@ export function formatLongDate(d: ISODate): string {
   return `${WEEKDAY_NAMES[wd]}, ${day} tháng ${m}`
 }
 
-export function DayEditor({ date, onClose }: { date: ISODate; onClose: () => void }) {
+export function DayEditor({ date, onClose, stickers }: { date: ISODate; onClose: () => void; stickers?: Stickers }) {
   const [log, setLog] = useState<DayLog>({ date, period: false, symptoms: [] })
 
   useEffect(() => {
@@ -74,10 +76,13 @@ export function DayEditor({ date, onClose }: { date: ISODate; onClose: () => voi
 
         <fieldset>
           <legend>Tâm trạng</legend>
-          <div className="chips">
+          <div className="moods">
             {MOODS.map((m) => (
-              <button key={m} className="chip" aria-pressed={log.mood === m}
-                onClick={() => setLog((l) => ({ ...l, mood: l.mood === m ? undefined : m }))}>{m}</button>
+              <button key={m.key} className="mood-btn" aria-pressed={log.mood === m.label} aria-label={m.label}
+                onClick={() => setLog((l) => ({ ...l, mood: l.mood === m.label ? undefined : m.label }))}>
+                <MoodIcon label={m.label} stickers={stickers} className="mood-btn-img" />
+                <span>{m.label}</span>
+              </button>
             ))}
           </div>
         </fieldset>

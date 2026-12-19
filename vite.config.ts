@@ -11,8 +11,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['apple-touch-icon.png'],
       manifest: {
-        name: 'Chu Kỳ',
-        short_name: 'Chu Kỳ',
+        name: 'Vợ iu của Tùng',
+        short_name: 'Vợ iu',
         description: 'Theo dõi chu kỳ kinh nguyệt, dữ liệu chỉ lưu trên máy.',
         lang: 'vi',
         display: 'standalone',
@@ -26,7 +26,7 @@ export default defineConfig({
           { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
-      workbox: { globPatterns: ['**/*.{js,css,html,png,woff2}'] },
+      workbox: { globPatterns: ['**/*.{js,css,html,png,woff2,json}'], maximumFileSizeToCacheInBytes: 8 * 1024 * 1024 },
     }),
   ],
   test: {

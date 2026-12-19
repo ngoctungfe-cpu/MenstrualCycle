@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { monthGrid, type ISODate } from '../domain/dates'
 import type { Prediction } from '../domain/cycles'
 import { WEEKDAYS } from './constants'
+import { MoodIcon, type Stickers } from './MoodIcon'
 
 export type DayKind = 'period' | 'predicted' | 'fertile' | 'ovulation' | 'today'
 
@@ -22,9 +23,11 @@ type Props = {
   logged: Set<ISODate>
   prediction: Prediction
   onSelect: (date: ISODate) => void
+  moods?: Map<ISODate, string>
+  stickers?: Stickers
 }
 
-export function Calendar({ today, logged, prediction, onSelect }: Props) {
+export function Calendar({ today, logged, prediction, onSelect, moods, stickers }: Props) {
   const [y0, m0] = today.split('-').map(Number)
   const [view, setView] = useState({ year: y0, month0: m0 - 1 })
   const shift = (n: number) =>
@@ -63,6 +66,7 @@ export function Calendar({ today, logged, prediction, onSelect }: Props) {
                     onClick={() => onSelect(d)}
                   >
                     {day}
+                    {moods?.get(d) && <MoodIcon label={moods.get(d)} stickers={stickers} className="cell-mood" />}
                   </button>
                 </div>
               )

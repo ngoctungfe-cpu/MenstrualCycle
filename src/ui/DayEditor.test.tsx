@@ -21,3 +21,12 @@ describe('DayEditor', () => {
     expect(closed).toBe(true)
   })
 })
+
+describe('DayEditor moods', () => {
+  it('saves a sticker mood by label', async () => {
+    render(<DayEditor date="2026-12-11" onClose={() => {}} stickers={{ 'nu-hoang': 'data:x' }} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Nữ hoàng' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Lưu' }))
+    expect((await db.days.get('2026-12-11'))?.mood).toBe('Nữ hoàng')
+  })
+})

@@ -1,4 +1,9 @@
 import type { CycleStatus, Prediction } from '../domain/cycles'
+import type { ISODate } from '../domain/dates'
+import { pickMessage } from '../domain/messages'
+import { moodByKey, type MoodKey } from '../domain/mood'
+import { CycleRing } from './CycleRing'
+import { MoodIcon, type Stickers } from './MoodIcon'
 
 type Parts = { pre: string; big?: string; post: string }
 
@@ -17,16 +22,32 @@ function parts(s: CycleStatus): Parts {
   }
 }
 
-export function Header({ status, prediction }: { status: CycleStatus; prediction: Prediction }) {
+type Props = {
+  status: CycleStatus
+  prediction: Prediction
+  today?: ISODate
+  mood?: MoodKey
+  stickers?: Stickers
+  position?: { day: number; length: number } | null
+  fertile?: { start: number; end: number } | null
+}
+
+export function Header({ status, prediction, today, mood = 'hon', stickers, position = null, fertile = null }: Props) {
   const p = parts(status)
   const soon = status.kind === 'countdown' && status.days >= 1 && status.days <= 2
   return (
     <header className={`hero hero-${status.kind}`}>
-      <h1>
-        <span className="hero-pre">{p.pre}</span>{' '}
-        {p.big && <><span className="hero-big">{p.big}</span>{' '}</>}
-        <span className="hero-post">{p.post}</span>
-      </h1>
+      <CycleRing position={position} periodLength={prediction.avgPeriod} fertile={fertile}>
+        <h1>
+          <span className="hero-pre">{p.pre}</span>{' '}
+          {p.big && <><span className="hero-big">{p.big}</span>{' '}</>}
+          <span className="hero-post">{p.post}</span>
+        </h1>
+      </CycleRing>
+      <div className="hero-mascot">
+        <MoodIcon label={moodByKey(mood).label} stickers={stickers} className="mascot-img" />
+      </div>
+      {today && <p className="hero-msg">{pickMessage(mood, today)}</p>}
       {status.kind !== 'none' && (
         <p className="hero-sub">
           Chu kỳ trung bình {prediction.avgCycle} ngày, hành kinh {prediction.avgPeriod} ngày

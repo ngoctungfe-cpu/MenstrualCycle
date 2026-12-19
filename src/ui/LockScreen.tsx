@@ -29,7 +29,7 @@ export function LockScreen({ credentialId, onUnlock, onRecreated, verify = verif
   }
   return (
     <div className="lock">
-      <p className="lock-title">Chu Kỳ đang khoá</p>
+      <p className="lock-title">Vợ iu đang khoá</p>
       <button className="btn primary" onClick={unlock}>Mở khoá bằng Face ID</button>
       {failures > 0 && <p role="alert" className="error">Chưa mở được khoá. Thử lại nhé.</p>}
       {failures >= 2 && (

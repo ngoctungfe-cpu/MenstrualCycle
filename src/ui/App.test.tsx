@@ -1,0 +1,20 @@
+import { beforeEach, describe, expect, it } from 'vitest'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { App } from './App'
+import { db } from '../db/db'
+
+beforeEach(async () => {
+  await db.days.clear()
+  await db.settings.clear()
+  await db.media.clear()
+})
+
+describe('App', () => {
+  it('opens on the welcome screen, then the calendar', async () => {
+    render(<App />)
+    expect(await screen.findByRole('heading', { name: 'Vợ iu của Tùng' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Vào thôi' }))
+    expect(await screen.findByRole('button', { name: 'Ghi hôm nay' })).toBeInTheDocument()
+  })
+})

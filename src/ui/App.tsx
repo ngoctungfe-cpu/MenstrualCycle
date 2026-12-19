@@ -3,6 +3,12 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db, getSettings, updateSettings } from '../db/db'
 import { needsBackupReminder } from '../db/backup'
 import { cycleStatus, findPeriods, predict } from '../domain/cycles'
+import { diffDays } from '../domain/dates'
+import { cyclePosition, mascotFor } from '../domain/mood'
+import { getStickers, refreshIfPackChanged, unlockStickers } from '../pack/stickers'
+import { Welcome } from './Welcome'
+import { Memories } from './Memories'
+import { packPhotos } from '../pack/content'
 import type { ISODate } from '../domain/dates'
 import { useToday } from './hooks/useToday'
 import { Calendar } from './Calendar'
@@ -18,6 +24,11 @@ export function App() {
   const [editing, setEditing] = useState<ISODate | null>(null)
   const [page, setPage] = useState<'home' | 'settings'>('home')
   const [unlocked, setUnlocked] = useState(false)
+  const [welcomed, setWelcomed] = useState(false)
+  const stickersRow = useLiveQuery(async () => ({ value: await getStickers() }), [])
+  const stickers = stickersRow?.value
+
+  useEffect(() => { refreshIfPackChanged() }, [])
 
   // Re-lock whenever the app goes to the background.
   useEffect(() => {
@@ -26,14 +37,30 @@ export function App() {
     return () => document.removeEventListener('visibilitychange', onHide)
   }, [])
 
-  const { logged, prediction, status } = useMemo(() => {
+  const view = useMemo(() => {
     const periodDays = (days ?? []).filter((d) => d.period).map((d) => d.date)
     const periods = findPeriods(periodDays)
     const prediction = predict(periods, { today })
-    return { logged: new Set(periodDays), prediction, status: cycleStatus(today, periods, prediction) }
+    const position = cyclePosition(today, periods, prediction)
+    const lastStart = periods.filter((p) => p.start <= today).at(-1)?.start
+    const next = prediction.upcoming[0]
+    const fertile = lastStart && next
+      ? { start: diffDays(lastStart, next.fertileStart) + 1, end: diffDays(lastStart, next.fertileEnd) + 1 }
+      : null
+    const moods = new Map((days ?? []).filter((d) => d.mood).map((d) => [d.date, d.mood!]))
+    return {
+      logged: new Set(periodDays),
+      prediction,
+      status: cycleStatus(today, periods, prediction),
+      mood: mascotFor(today, periods, prediction),
+      position,
+      fertile,
+      moods,
+    }
   }, [days, today])
+  const { logged, prediction, status } = view
 
-  if (!days || !settings) return null
+  if (!days || !settings || !stickersRow) return null
 
   if (settings.lockEnabled && settings.credentialId && !unlocked) {
     return (
@@ -48,12 +75,19 @@ export function App() {
     )
   }
 
+  if (!welcomed) {
+    return (
+      <Welcome mood={view.mood} today={today} stickers={stickers}
+        onEnter={() => setWelcomed(true)} onUnlock={unlockStickers} />
+    )
+  }
+
   if (page === 'settings') return <Settings onClose={() => setPage('home')} />
 
   return (
-    <div className="app">
+    <div className={`app mood-${view.mood}`}>
       <div className="topbar">
-        <span className="brand">Chu Kỳ</span>
+        <span className="brand">Vợ iu 💕</span>
         <button className="icon-btn gear" aria-label="Cài đặt" onClick={() => setPage('settings')}>
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
             <circle cx="12" cy="12" r="3" />
@@ -61,17 +95,20 @@ export function App() {
           </svg>
         </button>
       </div>
-      <Header status={status} prediction={prediction} />
+      <Header status={status} prediction={prediction} today={today} mood={view.mood}
+        stickers={stickers} position={view.position} fertile={view.fertile} />
       {needsBackupReminder(settings, today, days.length > 0) && (
         <button className="backup-nudge" onClick={() => setPage('settings')}>
           Bạn chưa sao lưu dữ liệu trong 30 ngày qua. Chạm để sao lưu.
         </button>
       )}
-      <Calendar today={today} logged={logged} prediction={prediction} onSelect={setEditing} />
+      <Calendar today={today} logged={logged} prediction={prediction} onSelect={setEditing}
+        moods={view.moods} stickers={stickers} />
+      <Memories photos={packPhotos(stickers)} />
       <div className="dock">
         <button className="btn primary wide" onClick={() => setEditing(today)}>Ghi hôm nay</button>
       </div>
-      {editing && <DayEditor date={editing} onClose={() => setEditing(null)} />}
+      {editing && <DayEditor date={editing} onClose={() => setEditing(null)} stickers={stickers} />}
     </div>
   )
 }

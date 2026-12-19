@@ -42,3 +42,11 @@ describe('Calendar', () => {
     expect(picked).toBe('2026-12-15')
   })
 })
+
+describe('Calendar moods', () => {
+  it('shows the mood under a logged day', () => {
+    render(<Calendar today="2026-12-10" logged={logged} prediction={pred} onSelect={() => {}}
+      moods={new Map([['2026-12-02', 'Cáu gắt']])} />)
+    expect(screen.getByRole('img', { name: 'Cáu gắt' })).toBeInTheDocument()
+  })
+})
