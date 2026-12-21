@@ -41,7 +41,7 @@ let failed = 0
 let expired = 0
 for (const sub of subs) {
   try {
-    await webpush.sendNotification(sub, JSON.stringify({ title: 'Vợ iu ơi 💕', body, tag: 'water' }), { TTL: 3600, urgency: 'normal' })
+    await webpush.sendNotification(sub, JSON.stringify({ title: 'Vợ iu ơi 💕', body, tag: 'water' }), { TTL: 7200, urgency: 'high' })
     console.log('sent', new URL(sub.endpoint).host)
   } catch (e) {
     if (e.statusCode === 404 || e.statusCode === 410) {
