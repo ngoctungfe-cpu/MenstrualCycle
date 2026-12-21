@@ -18,6 +18,11 @@ const MESSAGES = [
   'Nhắc nhẹ: vợ uống nước chưa? 💧',
 ]
 const hourVN = (new Date().getUTCHours() + 7) % 24
+// A scheduled run GitHub delayed into the night must not wake her up. Manual runs always send.
+if (process.env.EVENT === 'schedule' && (hourVN < 8 || hourVN >= 23)) {
+  console.log(`Quiet hours in Vietnam (${hourVN}h), skipping.`)
+  process.exit(0)
+}
 const body = MESSAGES[(hourVN + new Date().getUTCDate()) % MESSAGES.length]
 
 const pub = readFileSync(new URL('../src/push/config.ts', import.meta.url), 'utf8').match(/'([A-Za-z0-9_-]{60,})'/)?.[1]

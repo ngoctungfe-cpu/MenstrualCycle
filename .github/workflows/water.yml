@@ -2,9 +2,10 @@ name: Water reminder
 
 on:
   schedule:
-    # Every 2 hours from 08:00 to 22:00 Vietnam time (UTC+7) = 01:17–15:17 UTC.
-    # Minute 17 avoids the top-of-hour rush when GitHub delays scheduled jobs.
-    - cron: '17 1-15/2 * * *'
+    # Hourly from 08:00 to 22:00 Vietnam time (UTC+7) = 01:17–15:17 UTC.
+    # GitHub delays or drops many scheduled runs on quiet repos, so asking hourly
+    # lands roughly every 1–2 hours in practice. send-push.mjs skips late runs at night.
+    - cron: '17 1-15 * * *'
   workflow_dispatch:
 
 permissions:
@@ -25,6 +26,7 @@ jobs:
         env:
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
           PUSH_SUBSCRIPTION: ${{ secrets.PUSH_SUBSCRIPTION }}
+          EVENT: ${{ github.event_name }}
       # GitHub disables scheduled workflows after 60 days without repo activity.
       # Re-enabling the workflow resets that timer, so reminders never silently stop.
       - name: Keep schedule alive
